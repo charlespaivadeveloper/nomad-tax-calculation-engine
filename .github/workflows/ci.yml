@@ -27,6 +27,11 @@ jobs:
 
       - name: Run full test suite
         run: mvn verify --batch-mode --no-transfer-progress
+        env:
+          DOCKER_HOST: unix:///var/run/docker.sock
+          TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE: /var/run/docker.sock
+          DOCKER_API_VERSION: '1.41'
+          TESTCONTAINERS_RYUK_DISABLED: 'true'
 
       - name: Upload surefire reports on failure
         if: failure()
