@@ -1,6 +1,7 @@
 package tax.frameworks.persistence;
 
 import org.springframework.dao.DataAccessException;
+import org.springframework.stereotype.Repository;
 import tax.domain.model.*;
 import tax.usecases.gateway.RuleGatewayUnavailableException;
 import tax.usecases.gateway.RuleResolutionRequest;
@@ -10,7 +11,8 @@ import java.util.List;
 
 import static java.util.Objects.requireNonNull;
 
-public final class TaxRuleJpaGateway implements TaxRuleGateway {
+@Repository
+public class TaxRuleJpaGateway implements TaxRuleGateway {
 
     private final TaxRuleJpaRepository repository;
 

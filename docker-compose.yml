@@ -1,0 +1,43 @@
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: nomad_tax
+      POSTGRES_USER: nomad
+      POSTGRES_PASSWORD: nomad_secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nomad -d nomad_tax"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/nomad_tax
+      SPRING_DATASOURCE_USERNAME: nomad
+      SPRING_DATASOURCE_PASSWORD: nomad_secret
+      # TAX-010 (not_started): uncomment the keycloak service below and set this URI
+      # SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak:8080/realms/nomad
+
+  # keycloak:                                        # TAX-010 — enable when story is in_progress
+  #   image: quay.io/keycloak/keycloak:24.0
+  #   command: start-dev
+  #   environment:
+  #     KEYCLOAK_ADMIN: admin
+  #     KEYCLOAK_ADMIN_PASSWORD: admin
+  #   ports:
+  #     - "8081:8080"
+
+volumes:
+  postgres_data:
